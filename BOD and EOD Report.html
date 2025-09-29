@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLT Analysis Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide-react@0.292.0/dist/umd/lucide.min.js"></script>
+
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #0c1427;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='%230e2a47' fill-opacity='0.4'%3E%3Crect x='0' y='0' width='100' height='1'/%3E%3Crect x='0' y='0' width='1' height='100'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .card { 
+            background-color: rgba(12, 20, 39, 0.85); 
+            backdrop-filter: blur(15px) saturate(180%);
+            border-radius: 1.5rem; 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+        }
+        .btn-primary { background: linear-gradient(135deg, #00796b, #006064); transition: all 0.3s ease; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0, 96, 100, 0.3); }
+        .btn-secondary { background: linear-gradient(135deg, #0288d1, #01579b); transition: all 0.3s ease; }
+        .btn-secondary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(2, 136, 209, 0.3); }
+        .btn-logout { background: linear-gradient(135deg, #d32f2f, #c62828); color: white; transition: all 0.3s ease; }
+        .btn-logout:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(211, 47, 47, 0.3); }
+        .lang-btn { transition: all 0.2s ease; }
+        .lang-btn.active { background-color: #004d40; color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .table-container { border: 1px solid rgba(0, 121, 107, 0.3); border-radius: 0.75rem; overflow-x: auto; }
+        #results-table th, #results-table td { white-space: nowrap; color: #d1d5db; }
+        #results-table th { color: #ffffff; }
+        #results-table tbody tr { border-color: rgba(255, 255, 255, 0.1); }
+        #results-table tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.03); }
+        #results-table tbody tr:hover { background-color: rgba(0, 150, 136, 0.1); }
+        .image-capture-container { position: absolute; left: -9999px; top: auto; background-color: #f8fafc; color: #1f2937; }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div id="login-page" class="min-h-screen flex items-center justify-center p-4">
+        <div class="card w-full max-w-md p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                 <h1 class="text-3xl font-bold text-white" data-lang="mainLoginTitle"></h1>
+                 <p class="text-gray-400 mt-2" data-lang="loginSubtitle"></p>
+            </div>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-300" data-lang="usernameLabel"></label>
+                    <input type="text" id="username" value="admin" class="mt-1 text-gray-900 block w-full px-4 py-3 bg-gray-200 border border-gray-500 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-300" data-lang="passwordLabel"></label>
+                    <input type="password" id="password" value="password123" class="mt-1 text-gray-900 block w-full px-4 py-3 bg-gray-200 border border-gray-500 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <button type="submit" class="btn-primary w-full text-white font-bold py-3 px-4 rounded-lg" data-lang="loginButton"></button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-page" class="hidden min-h-screen p-4 md:p-8">
+        <div class="card w-full max-w-7xl mx-auto p-6 md:p-8 shadow-2xl">
+            <header class="flex flex-col md:flex-row justify-between items-center pb-6 border-b border-gray-700">
+                <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-cyan-400" data-lang="appTitle"></h1>
+                <div class="flex items-center gap-4 mt-4 md:mt-0">
+                    <div class="flex items-center space-x-2 bg-gray-800 p-1 rounded-full">
+                        <button class="lang-btn px-3 py-1 rounded-full text-sm font-semibold text-gray-300" data-lang-code="en">English</button>
+                        <button class="lang-btn px-3 py-1 rounded-full text-sm font-semibold text-gray-300" data-lang-code="si">සිංහල</button>
+                        <button class="lang-btn px-3 py-1 rounded-full text-sm font-semibold text-gray-300" data-lang-code="ta">தமிழ்</button>
+                    </div>
+                    <button id="logout-btn" class="btn-logout font-bold py-2 px-5 rounded-full text-sm flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i> <span data-lang="logoutButton"></span></button>
+                </div>
+            </header>
+
+            <main class="mt-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-bold text-white" data-lang="uploadTitle"></h2>
+                        <p class="text-gray-400" data-lang="uploadSubtitle"></p>
+                        <div>
+                            <input type="file" id="excel-file" accept=".xlsx, .xls" class="block w-full text-sm text-gray-300 file:mr-4 file:py-3 file:px-6 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-900/50 file:text-teal-200 hover:file:bg-teal-800/50 cursor-pointer"/>
+                        </div>
+                        <button id="analyze-btn" class="btn-primary w-full text-white font-bold py-3 px-4 rounded-lg" data-lang="analyzeButton"></button>
+                    </div>
+                    <div id="status-message" class="mt-4 text-center text-md font-semibold p-4 rounded-lg bg-gray-800"></div>
+                </div>
+
+                <div id="results-section" class="mt-12 hidden">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-white" data-lang="resultsTitle"></h2>
+                        <div class="flex flex-col sm:flex-row gap-4 mt-4 md:mt-0">
+                            <button id="download-table-btn" class="btn-secondary w-full text-white font-bold py-2 px-6 rounded-lg flex items-center justify-center gap-2">
+                                <i data-lucide="table"></i> <span data-lang="downloadImage1Button"></span>
+                            </button>
+                             <button id="download-card-btn" class="btn-secondary w-full text-white font-bold py-2 px-6 rounded-lg flex items-center justify-center gap-2">
+                                <i data-lucide="contact-2"></i> <span data-lang="downloadImage2Button"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="min-w-full" id="results-table">
+                            <thead class="bg-teal-800/50"></thead>
+                            <tbody class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <div id="image-capture-wrapper" class="image-capture-container"></div>
+
+    <script>
+        const translations = {
+            en: { mainLoginTitle: "SLT BOD & EOD Analysis", loginSubtitle: "Sign in to access the analyzer", usernameLabel: "Username", passwordLabel: "Password", loginButton: "Login", appTitle: "BOD & EOD Analysis Tool", uploadTitle: "Upload Your File", uploadSubtitle: "Select the Excel workbook containing 'SLT' and 'SLTS' sheets for analysis.", analyzeButton: "Analyze File", resultsTitle: "Analysis Results", downloadImage1Button: "Image 1 (Table)", downloadImage2Button: "Image 2 (Cards)", statusSelectFile: "Please select a file first.", statusReading: "Reading file...", statusAnalyzing: "Analyzing sheets SLT and SLTS...", statusErrorProcessing: "Error processing the file. Please ensure it's a valid Excel file.", statusErrorReading: "An error occurred while reading the file.", statusCompleteNoMatch: "Analysis complete. No teams matched the criteria.", statusCompleteMatch: (count) => `Analysis complete. Found ${count} matching record(s).`, statusGeneratingImage: "Generating image...", statusImageDownloaded: "Image downloaded successfully.", statusImageError: "Could not generate the image.", reportTitle: "BOD & EOD Report - 'FALSE' Status Teams", logoutButton: "Logout", tableHeaders: { ACTIVE_WGS: "Active WGS", SLT_OR_SLTS: "SLT/SLTS", EFFECTIVE_DATE: "Effective Date", BOD: "BOD", EOD: "EOD", EMPLOYEE_LAST_ONLINE_DATE: "Last Online Date", VEHICLE_NO: "Vehicle No", "Same Day BOD EOD": "Same Day Status" } },
+            si: { mainLoginTitle: "SLT BOD සහ EOD විශ්ලේෂණය", loginSubtitle: "විශ්ලේෂකය වෙත පිවිසීමට ලොග් වන්න", usernameLabel: "පරිශීලක නාමය", passwordLabel: "මුරපදය", loginButton: "ඇතුල් වන්න", appTitle: "BOD සහ EOD විශ්ලේෂණ මෙවලම", uploadTitle: "ඔබගේ ගොනුව උඩුගත කරන්න", uploadSubtitle: "'SLT' සහ 'SLTS' ශීට්ස් අඩංගු Excel ගොනුව තෝරන්න.", analyzeButton: "ගොනුව විශ්ලේෂණය කරන්න", resultsTitle: "විශ්ලේෂණ ප්‍රතිඵල", downloadImage1Button: "Image 1 (වගුව)", downloadImage2Button: "Image 2 (කාඩ්පත්)", statusSelectFile: "කරුණාකර පළමුව ගොනුවක් තෝරන්න.", statusReading: "ගොනුව කියවමින් පවතී...", statusAnalyzing: "SLT සහ SLTS ශීට්ස් විශ්ලේෂණය කරමින්...", statusErrorProcessing: "ගොනුව සැකසීමේ දෝෂයකි.", statusErrorReading: "ගොනුව කියවීමේදී දෝෂයක් ඇතිවිය.", statusCompleteNoMatch: "විශ්ලේෂණය අවසන්. ගැලපෙන කණ්ඩායම් හමු නොවීය.", statusCompleteMatch: (count) => `විශ්ලේෂණය අවසන්. ගැලපෙන වාර්තා ${count} ක් සොයා ගන්නා ලදී.`, statusGeneratingImage: "පින්තූරය සකසමින් පවතී...", statusImageDownloaded: "පින්තූරය සාර්ථකව බාගත කරන ලදී.", statusImageError: "පින්තූරය සෑදීමට නොහැකි විය.", reportTitle: "BOD සහ EOD වාර්තාව - 'FALSE' තත්ත්වයේ කණ්ඩායම්", logoutButton: "ඉවත් වන්න", tableHeaders: { ACTIVE_WGS: "සක්‍රීය WGS", SLT_OR_SLTS: "SLT/SLTS", EFFECTIVE_DATE: "බල පැවැත්වෙන දිනය", BOD: "BOD", EOD: "EOD", EMPLOYEE_LAST_ONLINE_DATE: "අවසන් මාර්ගගත දිනය", VEHICLE_NO: "වාහන අංකය", "Same Day BOD EOD": "එකම දින තත්ත්වය" } },
+            ta: { mainLoginTitle: "SLT BOD & EOD பகுப்பாய்வு", loginSubtitle: "பகுப்பாய்வியை அணுக உள்நுழையவும்", usernameLabel: "பயனர்பெயர்", passwordLabel: "கடவுச்சொல்", loginButton: "உள்நுழை", appTitle: "BOD & EOD பகுப்பாய்வுக் கருவி", uploadTitle: "உங்கள் கோப்பைப் பதிவேற்றவும்", uploadSubtitle: "பகுப்பாய்விற்காக 'SLT' மற்றும் 'SLTS' தாள்களைக் கொண்ட Excel கோப்பைத் தேர்ந்தெடுக்கவும்.", analyzeButton: "கோப்பைப் பகுப்பாய்வு செய்", resultsTitle: "பகுப்பாய்வு முடிவுகள்", downloadImage1Button: "Image 1 (அட்டவணை)", downloadImage2Button: "Image 2 (கார்டுகள்)", statusSelectFile: "முதலில் ஒரு கோப்பைத் தேர்ந்தெடுக்கவும்.", statusReading: "கோப்பு படிக்கப்படுகிறது...", statusAnalyzing: "SLT மற்றும் SLTS தாள்கள் பகுப்பாய்வு செய்யப்படுகின்றன...", statusErrorProcessing: "கோப்பைச் செயலாக்குவதில் பிழை.", statusErrorReading: "கோப்பைப் படிக்கும்போது ஒரு பிழை ஏற்பட்டது.", statusCompleteNoMatch: "பகுப்பாய்வு முடிந்தது. பொருந்தும் அணிகள் இல்லை.", statusCompleteMatch: (count) => `பகுப்பாய்வு முடிந்தது. ${count} பொருந்தும் பதிவுகள் கண்டுபிடிக்கப்பட்டன.`, statusGeneratingImage: "படம் உருவாக்கப்படுகிறது...", statusImageDownloaded: "படம் வெற்றிகரமாக பதிவிறக்கப்பட்டது.", statusImageError: "படத்தை உருவாக்க முடியவில்லை.", reportTitle: "BOD & EOD அறிக்கை - 'FALSE' நிலை அணிகள்", logoutButton: "வெளியேறு", tableHeaders: { ACTIVE_WGS: "செயலில் உள்ள WGS", SLT_OR_SLTS: "SLT/SLTS", EFFECTIVE_DATE: "செயல்படும் தேதி", BOD: "BOD", EOD: "EOD", EMPLOYEE_LAST_ONLINE_DATE: "கடைசி ஆன்லைன் தேதி", VEHICLE_NO: "வாகன எண்", "Same Day BOD EOD": "ஒரே நாள் நிலை" } }
+        };
+        
+        let currentLang = 'en', analysisData = [];
+        const COLUMNS_TO_DISPLAY = ['ACTIVE_WGS', 'SLT_OR_SLTS', 'EFFECTIVE_DATE', 'BOD', 'EOD', 'EMPLOYEE_LAST_ONLINE_DATE', 'VEHICLE_NO', 'Same Day BOD EOD'];
+        const dom = { loginPage: document.getElementById('login-page'), appPage: document.getElementById('app-page'), loginForm: document.getElementById('login-form'), fileInput: document.getElementById('excel-file'), analyzeBtn: document.getElementById('analyze-btn'), statusMessage: document.getElementById('status-message'), resultsSection: document.getElementById('results-section'), resultsTable: document.getElementById('results-table'), downloadTableBtn: document.getElementById('download-table-btn'), downloadCardBtn: document.getElementById('download-card-btn'), imageCaptureWrapper: document.getElementById('image-capture-wrapper'), langButtons: document.querySelectorAll('.lang-btn'), logoutBtn: document.getElementById('logout-btn') };
+        
+        document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); changeLanguage('en'); });
+        dom.loginForm.addEventListener('submit', (e) => { e.preventDefault(); dom.loginPage.classList.add('hidden'); dom.appPage.classList.remove('hidden'); });
+        dom.langButtons.forEach(button => button.addEventListener('click', () => changeLanguage(button.dataset.langCode)));
+        dom.analyzeBtn.addEventListener('click', handleFileAnalysis);
+        dom.downloadTableBtn.addEventListener('click', () => downloadImage('table'));
+        dom.downloadCardBtn.addEventListener('click', () => downloadImage('cards'));
+        dom.logoutBtn.addEventListener('click', () => { dom.appPage.classList.add('hidden'); dom.loginPage.classList.remove('hidden'); dom.fileInput.value = ''; dom.resultsSection.classList.add('hidden'); updateStatus(''); });
+        
+        function changeLanguage(langCode) {
+            currentLang = langCode;
+            document.documentElement.lang = langCode;
+            const langMap = translations[currentLang];
+            document.querySelectorAll('[data-lang]').forEach(elem => {
+                const key = elem.dataset.lang;
+                if(langMap[key] && typeof langMap[key] !== 'function') elem.textContent = langMap[key];
+            });
+            dom.langButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.langCode === langCode));
+            updateStatus('');
+            if(analysisData.length > 0) displayResults(analysisData);
+        }
+
+        function handleFileAnalysis() {
+            const file = dom.fileInput.files[0];
+            if (!file) { updateStatus(translations[currentLang].statusSelectFile, 'red'); return; }
+            updateStatus(translations[currentLang].statusReading, 'blue');
+            dom.resultsSection.classList.add('hidden');
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const workbook = XLSX.read(new Uint8Array(event.target.result), { type: 'array' });
+                    processWorkbook(workbook);
+                } catch (error) { console.error(error); updateStatus(translations[currentLang].statusErrorProcessing, 'red'); }
+            };
+            reader.onerror = () => updateStatus(translations[currentLang].statusErrorReading, 'red');
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processWorkbook(workbook) {
+            updateStatus(translations[currentLang].statusAnalyzing, 'blue');
+            analysisData = [];
+            ['SLT', 'SLTS'].forEach(sheetName => {
+                const worksheet = workbook.Sheets[sheetName];
+                if (!worksheet) return;
+                 // Use { raw: false } to get formatted date strings instead of serial numbers
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: false });
+                jsonData.forEach(row => {
+                    const opmcCodeKey = findKey(row, "OPMCCODE"), sameDayKey = findKey(row, "Same Day BOD EOD");
+                    if (opmcCodeKey && sameDayKey && row[opmcCodeKey]?.toString().trim() === 'HOOP' && row[sameDayKey]?.toString().trim().toLowerCase() === 'false') {
+                        analysisData.push(row);
+                    }
+                });
+            });
+            displayResults(analysisData);
+        }
+        
+        function findKey(obj, keyToFind) { return Object.keys(obj).find(key => key.toLowerCase().trim() === keyToFind.toLowerCase().trim()) || null; }
+
+        function displayResults(rows) {
+            const thead = dom.resultsTable.querySelector('thead'), tbody = dom.resultsTable.querySelector('tbody');
+            thead.innerHTML = ''; tbody.innerHTML = '';
+            if (rows.length === 0) { updateStatus(translations[currentLang].statusCompleteNoMatch, 'gray'); dom.resultsSection.classList.add('hidden'); return; }
+            const headerRow = document.createElement('tr');
+            COLUMNS_TO_DISPLAY.forEach(columnKey => {
+                const th = document.createElement('th');
+                th.textContent = translations[currentLang].tableHeaders[columnKey] || columnKey;
+                th.className = 'px-6 py-3 text-left text-xs font-medium uppercase tracking-wider';
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+            rows.forEach(rowData => {
+                const row = document.createElement('tr');
+                COLUMNS_TO_DISPLAY.forEach(columnKey => {
+                    const td = document.createElement('td');
+                    const actualKey = findKey(rowData, columnKey);
+                    td.textContent = actualKey && rowData[actualKey] != null ? rowData[actualKey] : '';
+                    td.className = 'px-6 py-4 text-sm';
+                    row.appendChild(td);
+                });
+                tbody.appendChild(row);
+            });
+            updateStatus(translations[currentLang].statusCompleteMatch(rows.length), 'green');
+            dom.resultsSection.classList.remove('hidden');
+        }
+
+        function buildReportHtmlForImage(type) {
+            const langMap = translations[currentLang];
+            const date = new Date().toLocaleString(currentLang.startsWith('si') ? 'si-LK' : currentLang.startsWith('ta') ? 'ta-LK' : 'en-US');
+            const headerHtml = `<div style="text-align: center; margin-bottom: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #004d40, #01579b); color: white; border-radius: 8px 8px 0 0;">
+                                    <h3 style="font-size: 2.25rem; font-weight: 800; margin:0; text-shadow: 1px 1px 3px rgba(0,0,0,0.3);">${langMap.reportTitle}</h3>
+                                    <p style="font-size: 1.125rem; opacity: 0.9; margin-top: 0.5rem;">${date}</p>
+                                </div>`;
+
+            let contentHtml = '';
+            if (type === 'cards') {
+                dom.imageCaptureWrapper.style.width = '1000px';
+                let cardsHtml = analysisData.map(row => {
+                    let detailsHtml = COLUMNS_TO_DISPLAY.map(colKey => {
+                        const label = langMap.tableHeaders[colKey] || colKey;
+                        const value = row[findKey(row, colKey)] ?? 'N/A';
+                        return `<div style="padding: 0.25rem 0; display: flex; align-items: baseline;"><dt style="font-weight: 600; color: #4b5563; min-width: 180px; flex-shrink: 0;">${label}:</dt> <dd style="color: #111827; font-weight: 500;">${value}</dd></div>`;
+                    }).join('');
+                    const teamNameKey = findKey(row, 'ACTIVE_WGS');
+                    return `<div style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); background: white; break-inside: avoid;">
+                               <h4 style="font-size: 1.25rem; font-weight: 700; color: #00695c; padding-bottom: 0.5rem; border-bottom: 2px solid #004d40; margin-bottom: 0.75rem;">${row[teamNameKey] || 'N/A'}</h4>
+                               <dl>${detailsHtml}</dl>
+                            </div>`;
+                }).join('');
+                contentHtml = `<div style="column-count: 2; column-gap: 1.5rem;">${cardsHtml}</div>`;
+            } else { // Table
+                dom.imageCaptureWrapper.style.width = 'fit-content';
+                let tableHeader = `<tr>${COLUMNS_TO_DISPLAY.map(key => `<th style="padding: 12px 16px; text-align: left; font-size: 0.8rem; text-transform: uppercase;">${langMap.tableHeaders[key] || key}</th>`).join('')}</tr>`;
+                let tableBody = analysisData.map((row, index) => {
+                    let cells = COLUMNS_TO_DISPLAY.map(key => `<td style="padding: 12px 16px; font-size: 0.9rem; color: #374151;">${row[findKey(row, key)] ?? ''}</td>`).join('');
+                    return `<tr style="background-color: ${index % 2 === 0 ? '#f9fafb' : 'white'}; border-top: 1px solid #e5e7eb;">${cells}</tr>`;
+                }).join('');
+                contentHtml = `<div style="border: 1px solid #e5e7eb; border-radius: 0 0 12px 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+                                    <table style="width: 100%; border-collapse: collapse; font-family: sans-serif;">
+                                        <thead style="background: linear-gradient(135deg, #0288d1, #006064); color: white;">${tableHeader}</thead>
+                                        <tbody>${tableBody}</tbody>
+                                    </table>
+                                   </div>`;
+            }
+            return `<div style="padding: 2rem; background-color: #f1f5f9;">${headerHtml}${contentHtml}</div>`;
+        }
+
+        async function downloadImage(type) {
+            if (analysisData.length === 0) return;
+            updateStatus(translations[currentLang].statusGeneratingImage, 'blue');
+            
+            dom.imageCaptureWrapper.innerHTML = buildReportHtmlForImage(type);
+            
+            try {
+                const canvas = await html2canvas(dom.imageCaptureWrapper, { scale: 2, useCORS: true });
+                const link = document.createElement('a');
+                link.download = `BOD_EOD_Report_${type}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                updateStatus(translations[currentLang].statusImageDownloaded, 'green');
+            } catch (err) {
+                console.error(err);
+                updateStatus(translations[currentLang].statusImageError, 'red');
+            } finally {
+                dom.imageCaptureWrapper.innerHTML = '';
+                dom.imageCaptureWrapper.style.width = 'auto';
+            }
+        }
+
+        function updateStatus(message, type) {
+            dom.statusMessage.textContent = message;
+            const colors = { green: 'bg-green-800/20 text-green-300', red: 'bg-red-800/20 text-red-300', blue: 'bg-blue-800/20 text-blue-300', gray: 'bg-gray-700 text-gray-300' };
+            dom.statusMessage.className = `mt-4 text-center text-md font-semibold p-4 rounded-lg ${colors[type] || colors.gray}`;
+            dom.statusMessage.style.display = message ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
