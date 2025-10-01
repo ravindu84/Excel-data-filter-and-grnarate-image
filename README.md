@@ -1,2 +1,2 @@
 # Excel-data-filter-and-grnarate-image
-We can upload excel file and filter data and get download two type image. there are have three languages. and can generate all three languages. 
+We can upload an Excel file, filter data, and download two types of images. There are three languages, and they can generate all three languages. 
